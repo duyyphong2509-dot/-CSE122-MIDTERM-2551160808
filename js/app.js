@@ -1,4 +1,3 @@
-// 1. Dữ liệu sản phẩm và DOM
 const products = [
   { id: 1, name: "Laptop Pro 14", desc: "Hiệu năng mạnh mẽ, thiết kế mỏng nhẹ.", price: 16990000, img: "assets/images/item-01.jpg" },
   { id: 2, name: "Smartphone Pro", desc: "Camera 48 MP, màn hình sắc nét.", price: 21990000, img: "assets/images/item-02.jpg" },
@@ -17,8 +16,6 @@ const orderForm = document.getElementById("orderForm");
 const formStatusEl = document.getElementById("formStatus");
 
 const money = (n) => n.toLocaleString("vi-VN") + " đ";
-
-// 2. Render danh mục bằng createElement + textContent
 function renderCatalog() {
   catalogEl.textContent = "";
 
@@ -61,8 +58,6 @@ function renderCatalog() {
     catalogEl.append(col);
   });
 }
-
-// 3. Giỏ hàng: thêm, tăng/giảm số lượng, xóa dòng, xóa giỏ, gộp reduce
 function addToCart(id) {
   const found = cart.find((item) => item.id === id);
   if (found) {
@@ -165,8 +160,6 @@ function renderCart() {
   cartCountEl.textContent = String(total.qty);
   cartTotalEl.textContent = money(total.money);
 }
-
-// 4. Kiểm tra form đặt hàng
 orderForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
