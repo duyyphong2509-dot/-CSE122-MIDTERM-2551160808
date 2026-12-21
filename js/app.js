@@ -6,80 +6,155 @@ const products = [
 
 let cart = [];
 
-const catalogEl = document.getElementById("catalog");
-const cartBodyEl = document.getElementById("cartBody");
-const emptyCartEl = document.getElementById("emptyCart");
-const cartCountEl = document.getElementById("cartCount");
-const cartTotalEl = document.getElementById("cartTotal");
-const clearCartBtn = document.getElementById("clearCart");
-const orderForm = document.getElementById("orderForm");
-const formStatusEl = document.getElementById("formStatus");
+const catalogEl = document.querySelector("#catalog");
+const cartBodyEl = document.querySelector("#cartBody");
+const cartEmptyEl = document.querySelector("#cartEmpty");
+const cartCountEl = document.querySelector("#cartCount");
+const cartTotalEl = document.querySelector("#cartTotal");
+const clearCartBtn = document.querySelector("#clearCart");
+const formEl = document.querySelector("#contact");
+const nameInput = document.querySelector("#fullName");
+const statusEl = document.querySelector("#formStatus");
 
-const money = (n) => n.toLocaleString("vi-VN") + " đ";
-function renderCatalog() {
-  catalogEl.textContent = "";
-
-  products.forEach((p) => {
-    const col = document.createElement("div");
-    col.className = "col";
-
-    const card = document.createElement("div");
-    card.className = "card product-card h-100";
-
-    const img = document.createElement("img");
-    img.src = p.img;
-    img.alt = p.name;
-    img.className = "card-img-top product-img";
-
-    const body = document.createElement("div");
-    body.className = "card-body d-flex flex-column";
-
-    const title = document.createElement("h3");
-    title.className = "h5 fw-bold card-title";
-    title.textContent = p.name;
-
-    const desc = document.createElement("p");
-    desc.className = "card-text small text-muted flex-grow-1";
-    desc.textContent = p.desc;
-
-    const price = document.createElement("p");
-    price.className = "price fs-5 mb-3";
-    price.textContent = money(p.price);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-brand text-white w-100 py-2 fw-semibold";
-    btn.textContent = "+ Thêm vào giỏ";
-    btn.addEventListener("click", () => addToCart(p.id));
-
-    body.append(title, desc, price, btn);
-    card.append(img, body);
-    col.append(card);
-    catalogEl.append(col);
-  });
+function formatVnd(value) {
+  return Number(value).toLocaleString("vi-VN") + " đ";
 }
-function addToCart(id) {
-  const found = cart.find((item) => item.id === id);
-  if (found) {
-    found.qty += 1;
+
+function getCartTotal() {
+  return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+function getCartCount() {
+  return cart.reduce((sum, item) => sum + item.qty, 0);
+}
+
+function addItem(product) {
+  const existing = cart.find((item) => item.id === product.id);
+  if (existing) {
+    existing.qty += 1;
   } else {
-    const prod = products.find((p) => p.id === id);
-    if (!prod) return;
-    cart.push({ id: prod.id, name: prod.name, price: prod.price, img: prod.img, qty: 1 });
+    cart.push({ id: product.id, name: product.name, price: product.price, img: product.img, qty: 1 });
   }
   renderCart();
 }
 
 function updateQty(id, delta) {
-  const found = cart.find((item) => item.id === id);
-  if (!found) return;
-  found.qty = Math.max(1, found.qty + delta);
+  const item = cart.find((row) => row.id === id);
+  if (!item) return;
+  const next = item.qty + delta;
+  if (next < 1) return;
+  item.qty = next;
   renderCart();
 }
 
 function removeItem(id) {
-  cart = cart.filter((item) => item.id !== id);
+  cart = cart.filter((row) => row.id !== id);
   renderCart();
+}
+
+function renderCatalog() {
+  const cards = products.map((product) => {
+    const col = document.createElement("div");
+    col.className = "col";
+
+    const card = document.createElement("div");
+    card.className = "card h-100 shadow-sm border-0";
+
+    const img = document.createElement("img");
+    img.src = product.img;
+    img.alt = product.name;
+    img.className = "card-img-top p-3";
+
+    const body = document.createElement("div");
+    body.className = "card-body d-flex flex-column";
+
+    const title = document.createElement("h3");
+    title.className = "h5 card-title fw-bold";
+    title.textContent = product.name;
+
+    const desc = document.createElement("p");
+    desc.className = "card-text text-secondary small";
+    desc.textContent = product.desc;
+
+    const price = document.createElement("p");
+    price.className = "fw-bold text-brand mt-auto mb-3";
+    price.textContent = formatVnd(product.price);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-brand w-100";
+    btn.textContent = "Thêm vào giỏ";
+    btn.addEventListener("click", () => addItem(product));
+
+    body.append(title, desc, price, btn);
+    card.append(img, body);
+    col.append(card);
+    return col;
+  });
+
+  catalogEl.replaceChildren(...cards);
+}
+
+function renderCart() {
+  cartCountEl.textContent = getCartCount();
+  cartTotalEl.textContent = formatVnd(getCartTotal());
+  cartEmptyEl.classList.toggle("d-none", cart.length > 0);
+
+  const rows = cart.map((item) => {
+    const tr = document.createElement("tr");
+
+    const tdName = document.createElement("td");
+    const thumb = document.createElement("img");
+    thumb.src = item.img;
+    thumb.alt = item.name;
+    thumb.className = "cart-thumb me-2";
+    const nameText = document.createElement("span");
+    nameText.textContent = item.name;
+    tdName.append(thumb, nameText);
+
+    const tdPrice = document.createElement("td");
+    tdPrice.className = "text-end";
+    tdPrice.textContent = formatVnd(item.price);
+
+    const tdQty = document.createElement("td");
+    tdQty.className = "text-center";
+
+    const minusBtn = document.createElement("button");
+    minusBtn.type = "button";
+    minusBtn.className = "btn btn-sm btn-outline-secondary me-1";
+    minusBtn.textContent = "−";
+    minusBtn.disabled = item.qty <= 1;
+    minusBtn.addEventListener("click", () => updateQty(item.id, -1));
+
+    const qtyLabel = document.createElement("span");
+    qtyLabel.textContent = item.qty;
+
+    const plusBtn = document.createElement("button");
+    plusBtn.type = "button";
+    plusBtn.className = "btn btn-sm btn-outline-secondary ms-1";
+    plusBtn.textContent = "+";
+    plusBtn.addEventListener("click", () => updateQty(item.id, 1));
+
+    tdQty.append(minusBtn, qtyLabel, plusBtn);
+
+    const tdSub = document.createElement("td");
+    tdSub.className = "text-end fw-semibold";
+    tdSub.textContent = formatVnd(item.price * item.qty);
+
+    const tdDel = document.createElement("td");
+    tdDel.className = "text-end";
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn btn-sm btn-outline-danger";
+    delBtn.textContent = "Xóa";
+    delBtn.addEventListener("click", () => removeItem(item.id));
+    tdDel.append(delBtn);
+
+    tr.append(tdName, tdPrice, tdQty, tdSub, tdDel);
+    return tr;
+  });
+
+  cartBodyEl.replaceChildren(...rows);
 }
 
 clearCartBtn.addEventListener("click", () => {
@@ -87,112 +162,30 @@ clearCartBtn.addEventListener("click", () => {
   renderCart();
 });
 
-function renderCart() {
-  cartBodyEl.textContent = "";
-  emptyCartEl.style.display = cart.length === 0 ? "block" : "none";
+formEl.addEventListener("submit", (event) => {
+  event.preventDefault();
+  formEl.classList.add("was-validated");
 
-  cart.forEach((item) => {
-    const tr = document.createElement("tr");
+  const hasName = nameInput.value.trim().length > 0;
+  nameInput.setCustomValidity(hasName ? "" : "invalid");
 
-    const tdName = document.createElement("td");
-    tdName.className = "fw-semibold";
-    const thumb = document.createElement("img");
-    thumb.src = item.img;
-    thumb.alt = item.name;
-    thumb.className = "cart-thumb";
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = item.name;
-    tdName.append(thumb, nameSpan);
-
-    const tdPrice = document.createElement("td");
-    tdPrice.className = "small text-muted";
-    tdPrice.textContent = money(item.price);
-
-    const tdQty = document.createElement("td");
-    tdQty.className = "text-center";
-    const group = document.createElement("div");
-    group.className = "btn-group btn-group-sm";
-
-    const btnMinus = document.createElement("button");
-    btnMinus.type = "button";
-    btnMinus.className = "btn btn-outline-secondary";
-    btnMinus.textContent = "−";
-    btnMinus.addEventListener("click", () => updateQty(item.id, -1));
-
-    const qtySpan = document.createElement("span");
-    qtySpan.className = "btn btn-light disabled";
-    qtySpan.textContent = String(item.qty);
-
-    const btnPlus = document.createElement("button");
-    btnPlus.type = "button";
-    btnPlus.className = "btn btn-outline-secondary";
-    btnPlus.textContent = "+";
-    btnPlus.addEventListener("click", () => updateQty(item.id, 1));
-
-    group.append(btnMinus, qtySpan, btnPlus);
-    tdQty.append(group);
-
-    const tdSub = document.createElement("td");
-    tdSub.className = "price small";
-    tdSub.textContent = money(item.price * item.qty);
-
-    const tdDel = document.createElement("td");
-    tdDel.className = "text-end";
-    const btnDel = document.createElement("button");
-    btnDel.type = "button";
-    btnDel.className = "btn btn-link text-danger btn-sm text-decoration-none p-0";
-    btnDel.textContent = "Xóa";
-    btnDel.addEventListener("click", () => removeItem(item.id));
-    tdDel.append(btnDel);
-
-    tr.append(tdName, tdPrice, tdQty, tdSub, tdDel);
-    cartBodyEl.append(tr);
-  });
-
-  const total = cart.reduce(
-    (acc, item) => ({
-      qty: acc.qty + item.qty,
-      money: acc.money + item.price * item.qty
-    }),
-    { qty: 0, money: 0 }
-  );
-
-  cartCountEl.textContent = String(total.qty);
-  cartTotalEl.textContent = money(total.money);
-}
-orderForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-
-  const name = document.getElementById("contactName").value.trim();
-  const emailInput = document.getElementById("contactEmail");
-  const email = emailInput.value.trim();
-  const phone = document.getElementById("contactPhone").value.trim();
+  if (!formEl.checkValidity()) {
+    statusEl.textContent = "Kiểm tra lại họ tên, email và số điện thoại 10 chữ số.";
+    statusEl.className = "small mt-2 text-danger";
+    return;
+  }
 
   if (cart.length === 0) {
-    setStatus("Giỏ hàng đang trống.", "text-danger");
-    return;
-  }
-  if (!name) {
-    setStatus("Vui lòng nhập họ và tên.", "text-danger");
-    return;
-  }
-  if (!emailInput.checkValidity() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    setStatus("Email không hợp lệ.", "text-danger");
-    return;
-  }
-  if (!/^\d{10}$/.test(phone)) {
-    setStatus("Số điện thoại phải gồm đúng 10 chữ số.", "text-danger");
+    statusEl.textContent = "Giỏ hàng đang trống.";
+    statusEl.className = "small mt-2 text-danger";
     return;
   }
 
-  setStatus(`Đặt hàng thành công cho ${name}.`, "text-success");
-  orderForm.reset();
+  statusEl.textContent = `Đặt hàng thành công cho ${nameInput.value.trim()} (${formatVnd(getCartTotal())}).`;
+  statusEl.className = "small mt-2 text-success";
+  formEl.reset();
+  formEl.classList.remove("was-validated");
 });
-
-function setStatus(msg, cls) {
-  formStatusEl.textContent = msg;
-  formStatusEl.className = `mt-3 mb-0 fw-semibold ${cls}`;
-}
 
 renderCatalog();
 renderCart();
