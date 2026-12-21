@@ -1,34 +1,128 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TechStore</title>
-    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechStore - CSE122</title>
+  <link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header id="home">
-        <!-- TODO: Logo, navigation và số lượng trong giỏ -->
-    </header>
-    <main>
-        <section id="hero">
-            <!-- TODO: Banner, tiêu đề, mô tả, nút liên kết -->
-        </section>
-        <section id="catalog">
-            <!-- TODO: 3 cards theo mockup.png -->
-        </section>
-        <section id="cart">
-            <!-- TODO: Bảng giỏ hàng, tổng tiền và nút thao tác -->
-        </section>
-        <section id="checkout">
-            <!-- TODO: Form thông tin khách hàng -->
-        </section>
-    </main>
-    <footer id="contact">
-        <!-- TODO: Thương hiệu, liên hệ, CSE122 -->
-    </footer>
-    <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-    <script src="js/app.js"></script>
+  <header class="sticky-top bg-white border-bottom">
+    <nav class="navbar navbar-expand-lg navbar-light container py-2">
+      <a class="navbar-brand" href="#top">
+        <img src="assets/images/logo.png" alt="Logo TechStore" height="42">
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-lg-3">
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#top">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#products">Sản phẩm</a></li>
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#contact">Liên hệ</a></li>
+        </ul>
+        <a class="btn btn-brand text-white rounded-3 px-3 fw-semibold" href="#cartBox">
+          Giỏ hàng <span id="cartCount" class="badge rounded-pill bg-white text-brand ms-1">0</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <section id="top" class="hero">
+    <img src="assets/images/banner.jpg" alt="Banner TechStore" class="hero-img">
+    <div class="hero-overlay">
+      <div class="container text-white">
+        <h1 class="display-5 fw-bold mb-2">Công nghệ trong tầm tay</h1>
+        <p class="lead mb-4">Thiết bị hiện đại cho học tập, công việc và giải trí.</p>
+        <a href="#products" class="btn btn-brand text-white px-4 py-2 fw-semibold">Khám phá sản phẩm →</a>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="products" class="container py-5">
+      <h2 class="section-heading text-center fw-bold mb-5">Sản phẩm nổi bật</h2>
+      <div id="catalog" class="row row-cols-1 row-cols-md-3 g-4"></div>
+    </section>
+
+    <section id="contact" class="cart-band py-5">
+      <div class="container">
+        <div class="row g-4 align-items-stretch">
+          <div id="cartBox" class="col-12 col-lg-7">
+            <div class="panel-card h-100 d-flex flex-column">
+              <h2 class="h4 fw-bold mb-4">Giỏ hàng của bạn</h2>
+              <div class="table-responsive flex-grow-1">
+                <table class="table align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Sản phẩm</th>
+                      <th>Đơn giá</th>
+                      <th class="text-center">Số lượng</th>
+                      <th>Thành tiền</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="cartBody"></tbody>
+                </table>
+                <p id="emptyCart" class="text-muted text-center py-4 mb-0">Giỏ hàng đang trống.</p>
+              </div>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-4 mt-3 border-top">
+                <button id="clearCart" type="button" class="btn btn-outline-secondary btn-sm px-3">Xóa giỏ hàng</button>
+                <div class="fs-5 fw-bold">
+                  Tổng tiền: <span id="cartTotal" class="price">0 đ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-5">
+            <div class="panel-card h-100">
+              <h2 class="h4 fw-bold mb-4">Thông tin đặt hàng</h2>
+              <form id="orderForm" novalidate>
+                <div class="mb-3">
+                  <label for="contactName" class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                  <input id="contactName" type="text" class="form-control" placeholder="Nhập họ và tên" required>
+                </div>
+                <div class="mb-3">
+                  <label for="contactEmail" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                  <input id="contactEmail" type="email" class="form-control" placeholder="name@example.com" required>
+                </div>
+                <div class="mb-4">
+                  <label for="contactPhone" class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                  <input id="contactPhone" type="tel" class="form-control" placeholder="Nhập 10 chữ số" pattern="\d{10}" required>
+                </div>
+                <button type="submit" class="btn btn-brand text-white w-100 py-2 fw-semibold">Đặt hàng</button>
+                <p id="formStatus" class="mt-3 mb-0"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer text-white pt-5 pb-4">
+    <div class="container">
+      <div class="row g-4 pb-4 border-bottom border-secondary">
+        <div class="col-12 col-md-4">
+          <h3 class="h6 fw-bold mb-2">TechStore</h3>
+          <p class="small text-white-50 mb-0">Thiết bị hiện đại cho học tập, công việc và giải trí.</p>
+        </div>
+        <div class="col-12 col-md-4">
+          <h3 class="h6 fw-bold mb-2">Liên kết nhanh</h3>
+          <p class="small text-white-50 mb-0">Trang chủ · Sản phẩm · Liên hệ</p>
+        </div>
+        <div class="col-12 col-md-4">
+          <h3 class="h6 fw-bold mb-2">Thông tin liên hệ</h3>
+          <p class="small text-white-50 mb-0">Hà Nội, Việt Nam</p>
+        </div>
+      </div>
+      <p class="small text-white-50 text-center pt-3 mb-0">© 2026 TechStore – CSE122 – Đại học Thủy Lợi</p>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
